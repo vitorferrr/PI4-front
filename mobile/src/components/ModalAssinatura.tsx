@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Modal, View, Text, Alert, StyleSheet, useWindowDimensions } from "react-native";
 import { ActivityIndicator, Button } from "react-native-paper";
 import { SignaturePad } from "@/components/SignaturePad";
@@ -27,15 +27,6 @@ export function ModalAssinatura({
 }: ModalAssinaturaProps) {
   const { width, height } = useWindowDimensions();
   const [temDesenho, setTemDesenho] = useState(false);
-  const [tentativa, setTentativa] = useState(0);
-
-  const estavaEnviando = useRef(enviando);
-  useEffect(() => {
-    if (estavaEnviando.current && !enviando) {
-      setTentativa((anterior) => anterior + 1);
-    }
-    estavaEnviando.current = enviando;
-  }, [enviando]);
 
   const larguraCaixa = Math.min(width - MARGEM_TELA * 2, LARGURA_MAXIMA);
   const larguraArea = larguraCaixa - ESPACO_INTERNO * 2;
@@ -74,7 +65,6 @@ export function ModalAssinatura({
 
           <View pointerEvents={enviando ? "none" : "auto"} style={enviando && styles.bloqueado}>
             <SignaturePad
-              key={tentativa}
               altura={alturaArea}
               onConfirmar={onConfirmar}
               onInicioDesenho={() => setTemDesenho(true)}
