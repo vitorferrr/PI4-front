@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View, Text, Image, Alert, StyleSheet } from "react-native";
 import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
 import { ActivityIndicator, Button, HelperText, Icon, TextInput } from "react-native-paper";
-import { SignaturePad } from "@/components/SignaturePad";
+import { ModalAssinatura } from "@/components/ModalAssinatura";
 import { cores } from "@/theme";
 import { formatarHora } from "@/lib/formatadores";
 import type { AssinaturaColetada } from "@/store/visitaEmAndamentoStore";
@@ -27,8 +27,6 @@ interface CartaoAssinanteProps {
   onRefazer?: () => void;
   enviando?: boolean;
   aviso?: string;
-  onInicioDesenho?: () => void;
-  onFimDesenho?: () => void;
 }
 
 export function CartaoAssinante({
@@ -44,13 +42,16 @@ export function CartaoAssinante({
   onRefazer,
   enviando = false,
   aviso,
-  onInicioDesenho,
-  onFimDesenho,
 }: CartaoAssinanteProps) {
   const [nomeDigitado, setNomeDigitado] = useState("");
   const [avisoNome, setAvisoNome] = useState(false);
   const [emailDigitado, setEmailDigitado] = useState("");
   const [avisoEmail, setAvisoEmail] = useState(false);
+  const [modalAberto, setModalAberto] = useState(false);
+
+  useEffect(() => {
+    if (assinatura) setModalAberto(false);
+  }, [assinatura]);
 
   const nome = (nomeFixo ?? nomeDigitado).trim();
   const email = emailDigitado.trim();
@@ -115,6 +116,12 @@ export function CartaoAssinante({
 
   function dadosDoAssinante(): DadosAssinante {
     return pedirEmail && email ? { nome, email } : { nome };
+  }
+
+  function abrirModal() {
+    if (enviando) return;
+    if (!dadosValidos()) return;
+    setModalAberto(true);
   }
 
   function confirmar(imagem: string) {
@@ -202,15 +209,28 @@ export function CartaoAssinante({
 
       {aviso && <Text style={styles.avisoCartao}>{aviso}</Text>}
 
-      <View pointerEvents={enviando ? "none" : "auto"} style={enviando && styles.bloqueado}>
-        <SignaturePad
-          onConfirmar={confirmar}
-          onInicioDesenho={onInicioDesenho}
-          onFimDesenho={onFimDesenho}
-        />
-      </View>
+      <Button
+        mode="contained"
+        icon="draw"
+        onPress={abrirModal}
+        disabled={enviando}
+        style={styles.botaoAssinar}
+        contentStyle={styles.botaoAssinarConteudo}
+        labelStyle={styles.botaoAssinarTexto}
+      >
+        Assinar
+      </Button>
 
-      {enviando && (
+      <ModalAssinatura
+        visivel={modalAberto}
+        titulo={`Assinatura do ${rotulo}`}
+        subtitulo={nome}
+        enviando={enviando}
+        onConfirmar={confirmar}
+        onFechar={() => setModalAberto(false)}
+      />
+
+      {enviando && !modalAberto && (
         <View style={styles.enviando}>
           <ActivityIndicator />
           <Text style={styles.detalhe}>Enviando assinatura...</Text>
@@ -243,8 +263,15 @@ const styles = StyleSheet.create({
     lineHeight: 17,
     color: cores.avisoTexto,
   },
-  bloqueado: {
-    opacity: 0.5,
+  botaoAssinar: {
+    borderRadius: 12,
+  },
+  botaoAssinarConteudo: {
+    height: 48,
+  },
+  botaoAssinarTexto: {
+    fontFamily: "Inter_700Bold",
+    fontSize: 15,
   },
   enviando: {
     flexDirection: "row",

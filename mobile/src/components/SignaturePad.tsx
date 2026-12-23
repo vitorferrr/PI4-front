@@ -45,7 +45,6 @@ export function SignaturePad({
   }
 
   function confirmar() {
-    onFimDesenho?.();
     canvasRef.current?.readSignature();
   }
 
@@ -65,9 +64,8 @@ export function SignaturePad({
           onBegin={() => {
             setComecouAssinar(true);
             setAvisoVazio(false);
-            onInicioDesenho?.();
+            if (!comecouAssinar) onInicioDesenho?.();
           }}
-          onEnd={() => onFimDesenho?.()}
           onOK={onConfirmar}
           onEmpty={() => setAvisoVazio(true)}
         />

@@ -31,6 +31,7 @@ export const cores = {
   emAndamentoFundo: "#E3F4FB",
   emAndamentoTexto: "#0A5C7A",
   canceladaFundo: "#EEF1F5",
+  fundoModal: "rgba(15, 30, 51, 0.55)",
 };
 
 const fontesBase = configureFonts({

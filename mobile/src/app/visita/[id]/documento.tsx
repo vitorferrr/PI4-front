@@ -116,8 +116,6 @@ export default function DocumentoVisitaScreen() {
   const insets = useSafeAreaInsets();
   const storeHidratada = useStoreHidratada();
 
-  const [rolagemAtiva, setRolagemAtiva] = useState(true);
-
   const usuarioId = useSessaoStore((state) => state.usuario?.id);
   const visitaIdStore = useVisitaEmAndamentoStore((state) => state.visitaId);
   const respostas = useVisitaEmAndamentoStore((state) => state.respostas);
@@ -375,9 +373,6 @@ export default function DocumentoVisitaScreen() {
     !enviarAssinaturaMutation.isPending &&
     !concluirMutation.isPending;
 
-  const travarRolagem = () => setRolagemAtiva(false);
-  const liberarRolagem = () => setRolagemAtiva(true);
-
   function refazerFiscal() {
     if (!assinaturaFiscal || refazerMutation.isPending) return;
     Alert.alert(
@@ -403,7 +398,7 @@ export default function DocumentoVisitaScreen() {
         rotuloVoltar="Voltar ao questionário"
       />
 
-      <ScrollView contentContainerStyle={styles.conteudo} scrollEnabled={rolagemAtiva}>
+      <ScrollView contentContainerStyle={styles.conteudo}>
         <View style={styles.previa} accessibilityLabel="Prévia do documento">
           <View style={styles.previaTopo}>
             <View style={styles.previaIcone}>
@@ -487,8 +482,6 @@ export default function DocumentoVisitaScreen() {
                 enviarAssinatura({ tipo: "fiscalizador", nome, imagem })
               }
               onRefazer={assinaturaResponsavel ? undefined : refazerFiscal}
-              onInicioDesenho={travarRolagem}
-              onFimDesenho={liberarRolagem}
             />
           ) : (
             <View style={styles.cartaoAviso}>
@@ -513,8 +506,6 @@ export default function DocumentoVisitaScreen() {
             onRecusar={({ nome, email }) =>
               enviarAssinatura({ tipo: "denunciado", nome, email, imagem: null })
             }
-            onInicioDesenho={travarRolagem}
-            onFimDesenho={liberarRolagem}
           />
         </View>
       </ScrollView>
